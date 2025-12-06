@@ -1,0 +1,44 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Home - Mi Blog{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Recent Posts</h1>
+
+{% for post in posts %}
+<div class="card mb-4">
+    {% if post.image %}
+    <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}"
+        style="max-height: 300px; object-fit: cover;">
+    {% endif %}
+    <div class="card-body">
+        <h2 class="card-title h4">{{ post.title }}</h2>
+        <div class="text-muted small mb-2">
+            Posted on {{ post.published_date|date:"F d, Y" }} by {{ post.author }}
+            {% if post.category %}
+            in <span class="badge bg-secondary">{{ post.category }}</span>
+            {% endif %}
+        </div>
+        <p class="card-text">{{ post.content|truncatewords:30 }}</p>
+        <a href="{% url 'post_detail' post.slug %}" class="btn btn-primary btn-sm">Read More &rarr;</a>
+    </div>
+</div>
+{% empty %}
+<p>No posts found.</p>
+{% endfor %}
+
+{% if is_paginated %}
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{
+                page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
